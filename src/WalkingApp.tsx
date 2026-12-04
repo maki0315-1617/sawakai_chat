@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 import "./WalkingApp.css"
 import {
@@ -1386,6 +1386,13 @@ export default function WalkingApp({
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+
+  useLayoutEffect(() => {
+    if (screen !== "month") return
+    const scrolling = document.scrollingElement
+    if (scrolling) scrolling.scrollTop = 0
+    else window.scrollTo(0, 0)
+  }, [screen])
 
   useEffect(() => {
     if (calendarOpen && calendarDialogRef.current && !calendarDialogRef.current.open) {
