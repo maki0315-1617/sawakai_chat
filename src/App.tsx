@@ -559,6 +559,9 @@ const visualCloseHint =
   "この画面を閉じるときは、ブラウザまたはアプリを閉じてください。";
 const visualIphoneRetapCue = "もう一度、画面を押してください。";
 const visualReturnHome = "初期画面に戻りました。処理を選択して下さい。";
+const visualWrongButton =
+  "ボタン選択が誤っていませんか、もう一度選択して下さい";
+const visualNotButton = "ボタンが選択されていません";
 const visualCorrectCue =
   "内容を消しました。修正して下さい。終わったら、終わり、と言ってください。どうぞ。";
 const replyModeStorageKey = "sawakai-reply-mode";
@@ -6156,6 +6159,112 @@ export default function App() {
     return () => {
       document.removeEventListener("pointerdown", stopOnAction, true);
       document.removeEventListener("pointerdown", primeMic, true);
+    };
+  }, [visualSupportEnabled]);
+
+  const assistedHomeRef = useRef(false);
+  assistedHomeRef.current =
+    visualSupportEnabled &&
+    Boolean(token && profile) &&
+    !iphoneTapGuide &&
+    !iphoneChatRetap &&
+    !showWalking &&
+    !showBrain &&
+    !showDocuments &&
+    !showGroup &&
+    !showGroups &&
+    !showVoice &&
+    !showDirectCall &&
+    !dmInCall &&
+    !dmIncoming &&
+    !isReplyPanelOpen &&
+    !showConfirmation &&
+    !showLeaveConfirmation &&
+    !showRetentionNotice &&
+    !showDeleteGroup &&
+    !showInstallInstructions &&
+    !selectedMedia;
+
+  useEffect(() => {
+    if (!visualSupportEnabled) return;
+    let pending: Element | null = null;
+    let tracking = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    const say = (text: string) => {
+      const interrupted = endVisualGuidance();
+      if (interrupted) window.setTimeout(() => speakJapanese(text), 100);
+      else speakJapanese(text);
+    };
+    const down = (event: PointerEvent) => {
+      if (!assistedHomeRef.current || event.button !== 0) {
+        tracking = false;
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest(".iphone-tap-guide")) {
+        tracking = false;
+        return;
+      }
+      tracking = true;
+      moved = false;
+      startX = event.clientX;
+      startY = event.clientY;
+    };
+    const move = (event: PointerEvent) => {
+      if (!tracking) return;
+      if (
+        Math.abs(event.clientX - startX) > 12 ||
+        Math.abs(event.clientY - startY) > 12
+      ) {
+        moved = true;
+      }
+    };
+    const click = (event: MouseEvent) => {
+      const dragged = tracking && moved;
+      tracking = false;
+      moved = false;
+      if (!assistedHomeRef.current) {
+        pending = null;
+        return;
+      }
+      if (dragged) return;
+      const target = event.target;
+      if (!(target instanceof Element) || !target.closest(".chat-app")) return;
+      if (
+        target.closest(
+          ".iphone-tap-guide, .dialog-backdrop, .dm-screen, .assisted-voice, .writing-panel",
+        )
+      ) {
+        return;
+      }
+      const control = target.closest("button, a, [role='button']");
+      if (!control) {
+        pending = null;
+        say(visualNotButton);
+        return;
+      }
+      if (control.matches(".talk-chat-button, .voice-join-banner__button")) {
+        pending = null;
+        return;
+      }
+      if (pending === control) {
+        pending = null;
+        return;
+      }
+      pending = control;
+      event.preventDefault();
+      event.stopPropagation();
+      say(visualWrongButton);
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointermove", move, true);
+    document.addEventListener("click", click, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointermove", move, true);
+      document.removeEventListener("click", click, true);
     };
   }, [visualSupportEnabled]);
 
