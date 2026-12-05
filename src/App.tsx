@@ -38,6 +38,30 @@ type AvatarColor = "mint" | "peach" | "sand";
 const MAX_MEDIA_VIDEO_SIZE = 50 * 1024 * 1024;
 const MAX_MEDIA_VIDEO_DURATION_SECONDS = 60;
 
+function tokyoChatDate(createdAt: string) {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  const year = value("year");
+  const month = value("month");
+  const day = value("day");
+  const weekday = value("weekday");
+  if (!year || !month || !day || !weekday) return null;
+  return {
+    key: `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`,
+    year,
+    label: `${month}月${day}日（${weekday}）`,
+  };
+}
+
 type ChatMessage = {
   id: string;
   sender: string;
@@ -8171,13 +8195,30 @@ export default function App() {
               <p className="history-guide">これより前の会話はありません</p>
             ) : null}
             {[...messages, ...(pendingSend ? [pendingSend] : [])].map(
-              (message) => {
+              (message, index, visibleMessages) => {
               const mine = message.sender === profile.name;
               const time = new Intl.DateTimeFormat("ja-JP", {
                 hour: "numeric",
                 minute: "2-digit",
                 hour12: false,
               }).format(new Date(message.createdAt));
+              const dateParts = tokyoChatDate(message.createdAt);
+              const previousParts =
+                index > 0 ? tokyoChatDate(visibleMessages[index - 1].createdAt) : null;
+              const showDate = Boolean(
+                dateParts && (!previousParts || dateParts.key !== previousParts.key),
+              );
+              const showYear = Boolean(
+                dateParts &&
+                  (previousParts
+                    ? dateParts.year !== previousParts.year
+                    : dateParts.year !== tokyoChatDate(new Date().toISOString())?.year),
+              );
+              const dateLine = showDate && dateParts ? (
+                <p className="message-date">
+                  {showYear ? `${dateParts.year}年${dateParts.label}` : dateParts.label}
+                </p>
+              ) : null;
 
               const unreadMarker =
                 message.id === unreadIds[0] ? (
@@ -8189,6 +8230,7 @@ export default function App() {
               if (message.kind === "system") {
                 return (
                   <Fragment key={message.id}>
+                    {dateLine}
                     {unreadMarker}
                     <article className="system-message">
                     <span>グループ名が変わりました</span>
@@ -8203,6 +8245,7 @@ export default function App() {
 
               return (
                 <Fragment key={message.id}>
+                  {dateLine}
                   {unreadMarker}
                   <article
                     className={`message-row ${mine ? "message-row--mine" : ""}`}
