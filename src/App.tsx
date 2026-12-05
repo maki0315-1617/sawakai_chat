@@ -745,19 +745,6 @@ function speakJapanese(text: string, onEnd?: () => void, onError?: () => void) {
   return true;
 }
 
-let conversionWaitUntil = 0;
-
-function speakConversionWait() {
-  conversionWaitUntil = Date.now() + 8000;
-  speakJapanese("文字にしています。お待ちください。");
-}
-
-function stopConversionWait() {
-  if (Date.now() >= conversionWaitUntil) return false;
-  conversionWaitUntil = 0;
-  return endVisualGuidance();
-}
-
 function speakOrRetry(text: string) {
   speakJapanese(text);
   window.setTimeout(() => {
@@ -6228,64 +6215,49 @@ export default function App() {
     if (!showConfirmation || !visualSupportEnabled) return;
     if (iphonePlainVoiceRef.current) {
       let active = true;
-      let followUp = 0;
       const timer = window.setTimeout(() => {
         if (!active) return;
-        const say = () => {
-          if (!active) return;
-          useIphoneSpeaker();
-          speakJapanese(`送信前の確認です。内容は、${pendingMessage}。送るを押すと送信します。`);
-        };
-        if (stopConversionWait()) followUp = window.setTimeout(say, 100);
-        else say();
+        useIphoneSpeaker();
+        speakJapanese(`送信前の確認です。内容は、${pendingMessage}。送るを押すと送信します。`);
       }, 150);
       return () => {
         active = false;
         window.clearTimeout(timer);
-        window.clearTimeout(followUp);
       };
     }
     let active = true;
-    let followUp = 0;
     setVoiceConfirmationAutoStart(false);
     const timer = window.setTimeout(() => {
-      if (!active) return;
       confirmationHeadingRef.current?.focus();
       const voiceReply = voicePanelRef.current;
-      const say = () => {
-        if (!active) return;
-        speakJapanese(
-          voiceReply
-            ? `送信前の確認です。内容は、${pendingMessage}。送信する場合は「送信」、直す場合は「修正」、やめる場合は「取り消し」とお話しください。どうぞ。`
-            : `送信前の確認です。内容は、${pendingMessage}。送信する場合は「はい、送信」、修正する場合は「修正」、やめる場合は「取り消し」とお話しください。`,
-          () => {
-            if (
-              !visualSupportEnabledRef.current ||
-              !active ||
-              !voiceAutoModeRef.current ||
-              !voicePanelRef.current
-            ) {
-              return;
-            }
-            startSendListening(() => {
-              if (!active) return;
-              setVoiceConfirmationAutoStart(true);
-            });
-          },
-          () => {
-            if (active) {
-              setVoiceInputStatus("読み上げができませんでした。「声で答える」または画面のボタンをお使いください。");
-            }
-          },
-        );
-      };
-      if (stopConversionWait()) followUp = window.setTimeout(say, 100);
-      else say();
+      speakJapanese(
+        voiceReply
+          ? `送信前の確認です。内容は、${pendingMessage}。送信する場合は「送信」、直す場合は「修正」、やめる場合は「取り消し」とお話しください。どうぞ。`
+          : `送信前の確認です。内容は、${pendingMessage}。送信する場合は「はい、送信」、修正する場合は「修正」、やめる場合は「取り消し」とお話しください。`,
+        () => {
+          if (
+            !visualSupportEnabledRef.current ||
+            !active ||
+            !voiceAutoModeRef.current ||
+            !voicePanelRef.current
+          ) {
+            return;
+          }
+          startSendListening(() => {
+            if (!active) return;
+            setVoiceConfirmationAutoStart(true);
+          });
+        },
+        () => {
+          if (active) {
+            setVoiceInputStatus("読み上げができませんでした。「声で答える」または画面のボタンをお使いください。");
+          }
+        },
+      );
     }, 150);
     return () => {
       active = false;
       window.clearTimeout(timer);
-      window.clearTimeout(followUp);
     };
   }, [showConfirmation, visualSupportEnabled, pendingMessage]);
 
@@ -7481,32 +7453,12 @@ export default function App() {
     trackEvent("send_undone");
   };
 
-  const isSpokenCancel = (command: string) =>
-    ["取り消し", "取消", "キャンセル"].includes(command);
-
-  const returnHomeFromVoiceCancel = () => {
-    setVoiceConfirmationAutoStart(false);
-    setVoiceAutoMode(false);
-    setShowConfirmation(false);
-    setPendingMessage("");
-    setDraft("");
-    setVoiceCancelSignal((signal) => signal + 1);
-    stopSpeakingDraft();
-    endVisualGuidance();
-    setIsReplyPanelOpen(false);
-    speakJapanese(visualReturnHome);
-  };
-
   const handleVoiceReply = (text: string) => {
     const command = text
       .normalize("NFKC")
       .replace(/[\s。、．.!！?？]/g, "");
 
     if (iphonePlainVoiceRef.current) {
-      if (visualSupportEnabledRef.current && isSpokenCancel(command)) {
-        returnHomeFromVoiceCancel();
-        return;
-      }
       const next = `${draft ? `${draft}\n` : ""}${text}`.slice(0, 500);
       setDraft(next);
       setVoiceConfirmationAutoStart(false);
@@ -7570,11 +7522,6 @@ export default function App() {
       return;
     }
 
-    if (visualSupportEnabledRef.current && isSpokenCancel(command)) {
-      returnHomeFromVoiceCancel();
-      return;
-    }
-
     if (
       visualSupportEnabledRef.current &&
       voicePanelRef.current &&
@@ -7631,8 +7578,15 @@ export default function App() {
       return;
     }
 
-    if (visualSupportEnabledRef.current && isSpokenCancel(command)) {
-      returnHomeFromVoiceCancel();
+    if (
+      visualSupportEnabledRef.current &&
+      ["取り消し", "取消", "キャンセル"].includes(command)
+    ) {
+      setVoiceConfirmationAutoStart(false);
+      setDraft("");
+      speakJapanese("返信内容を取り消しました。", () => {
+        if (voiceAutoMode) setVoiceConfirmationAutoStart(true);
+      });
       return;
     }
 
@@ -8557,13 +8511,6 @@ export default function App() {
                               ? "文字にしています。少しお待ちください。"
                               : ""),
                     );
-                    if (
-                      status === "sending" &&
-                      visualSupportEnabledRef.current &&
-                      !showConfirmation
-                    ) {
-                      speakConversionWait();
-                    }
                   }}
                 />
                 <button
@@ -8700,13 +8647,6 @@ export default function App() {
                               ? "文字にしています。少しお待ちください。"
                               : ""),
                     );
-                    if (
-                      status === "sending" &&
-                      visualSupportEnabledRef.current &&
-                      !showConfirmation
-                    ) {
-                      speakConversionWait();
-                    }
                   }}
                 />
                 {!iphonePlainVoice && (
