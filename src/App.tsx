@@ -5235,6 +5235,7 @@ export default function App() {
   const [directAssistedPick, setDirectAssistedPick] = useState(false);
   const [showDocuments, setShowDocuments] = useState(false);
   const homeAwayRef = useRef(false);
+  const skipHomeReturnSpeechRef = useRef(false);
   const [dmListening, setDmListening] = useState(true);
   const [dmInCall, setDmInCall] = useState(false);
   const dmInCallRef = useRef(dmInCall);
@@ -5253,6 +5254,10 @@ export default function App() {
     const wasAway = homeAwayRef.current;
     homeAwayRef.current = away;
     if (!wasAway || away) return;
+    if (skipHomeReturnSpeechRef.current) {
+      skipHomeReturnSpeechRef.current = false;
+      return;
+    }
     if (!visualSupportEnabled || !token || !profile) return;
     if (showDirectCall || dmInCallRef.current || dmIncomingRef.current) return;
     speakJapanese(visualReturnHome);
@@ -7501,7 +7506,13 @@ export default function App() {
         setDraft("");
         setPendingMessage("");
         setVoiceAutoMode(false);
-        speakJapanese("返信を取り消しました。");
+        skipHomeReturnSpeechRef.current = true;
+        setIsReplyPanelOpen(false);
+        window.setTimeout(() => {
+          speakJapanese("返信を取り消しました。", () => {
+            speakJapanese(visualReturnHome);
+          });
+        }, 100);
       } else if (
         voicePanelRef.current &&
         /送信|そうしん/.test(command) &&
