@@ -745,6 +745,19 @@ function speakJapanese(text: string, onEnd?: () => void, onError?: () => void) {
   return true;
 }
 
+let conversionWaitUntil = 0;
+
+function speakConversionWait() {
+  conversionWaitUntil = Date.now() + 8000;
+  speakJapanese("文字にしています。お待ちください。");
+}
+
+function stopConversionWait() {
+  if (Date.now() >= conversionWaitUntil) return false;
+  conversionWaitUntil = 0;
+  return endVisualGuidance();
+}
+
 function speakOrRetry(text: string) {
   speakJapanese(text);
   window.setTimeout(() => {
@@ -6215,49 +6228,64 @@ export default function App() {
     if (!showConfirmation || !visualSupportEnabled) return;
     if (iphonePlainVoiceRef.current) {
       let active = true;
+      let followUp = 0;
       const timer = window.setTimeout(() => {
         if (!active) return;
-        useIphoneSpeaker();
-        speakJapanese(`送信前の確認です。内容は、${pendingMessage}。送るを押すと送信します。`);
+        const say = () => {
+          if (!active) return;
+          useIphoneSpeaker();
+          speakJapanese(`送信前の確認です。内容は、${pendingMessage}。送るを押すと送信します。`);
+        };
+        if (stopConversionWait()) followUp = window.setTimeout(say, 100);
+        else say();
       }, 150);
       return () => {
         active = false;
         window.clearTimeout(timer);
+        window.clearTimeout(followUp);
       };
     }
     let active = true;
+    let followUp = 0;
     setVoiceConfirmationAutoStart(false);
     const timer = window.setTimeout(() => {
+      if (!active) return;
       confirmationHeadingRef.current?.focus();
       const voiceReply = voicePanelRef.current;
-      speakJapanese(
-        voiceReply
-          ? `送信前の確認です。内容は、${pendingMessage}。送信する場合は「送信」、直す場合は「修正」、やめる場合は「取り消し」とお話しください。どうぞ。`
-          : `送信前の確認です。内容は、${pendingMessage}。送信する場合は「はい、送信」、修正する場合は「修正」、やめる場合は「取り消し」とお話しください。`,
-        () => {
-          if (
-            !visualSupportEnabledRef.current ||
-            !active ||
-            !voiceAutoModeRef.current ||
-            !voicePanelRef.current
-          ) {
-            return;
-          }
-          startSendListening(() => {
-            if (!active) return;
-            setVoiceConfirmationAutoStart(true);
-          });
-        },
-        () => {
-          if (active) {
-            setVoiceInputStatus("読み上げができませんでした。「声で答える」または画面のボタンをお使いください。");
-          }
-        },
-      );
+      const say = () => {
+        if (!active) return;
+        speakJapanese(
+          voiceReply
+            ? `送信前の確認です。内容は、${pendingMessage}。送信する場合は「送信」、直す場合は「修正」、やめる場合は「取り消し」とお話しください。どうぞ。`
+            : `送信前の確認です。内容は、${pendingMessage}。送信する場合は「はい、送信」、修正する場合は「修正」、やめる場合は「取り消し」とお話しください。`,
+          () => {
+            if (
+              !visualSupportEnabledRef.current ||
+              !active ||
+              !voiceAutoModeRef.current ||
+              !voicePanelRef.current
+            ) {
+              return;
+            }
+            startSendListening(() => {
+              if (!active) return;
+              setVoiceConfirmationAutoStart(true);
+            });
+          },
+          () => {
+            if (active) {
+              setVoiceInputStatus("読み上げができませんでした。「声で答える」または画面のボタンをお使いください。");
+            }
+          },
+        );
+      };
+      if (stopConversionWait()) followUp = window.setTimeout(say, 100);
+      else say();
     }, 150);
     return () => {
       active = false;
       window.clearTimeout(timer);
+      window.clearTimeout(followUp);
     };
   }, [showConfirmation, visualSupportEnabled, pendingMessage]);
 
@@ -8534,7 +8562,7 @@ export default function App() {
                       visualSupportEnabledRef.current &&
                       !showConfirmation
                     ) {
-                      speakJapanese("文字にしています。お待ちください。");
+                      speakConversionWait();
                     }
                   }}
                 />
@@ -8677,7 +8705,7 @@ export default function App() {
                       visualSupportEnabledRef.current &&
                       !showConfirmation
                     ) {
-                      speakJapanese("文字にしています。お待ちください。");
+                      speakConversionWait();
                     }
                   }}
                 />
