@@ -559,6 +559,8 @@ const visualCloseHint =
   "この画面を閉じるときは、ブラウザまたはアプリを閉じてください。";
 const visualIphoneRetapCue = "もう一度、画面を押してください。";
 const visualReturnHome = "初期画面に戻りました。処理を選択して下さい。";
+const visualCorrectCue =
+  "内容を消しました。修正して下さい。終わったら、終わり、と言ってください。どうぞ。";
 const replyModeStorageKey = "sawakai-reply-mode";
 type ReplyMode = "ai" | "voice" | "write";
 const appName = "茶話会・みんなで脳活";
@@ -7483,7 +7485,7 @@ export default function App() {
           setShowConfirmation(false);
           setPendingMessage("");
           setDraft("");
-          speakJapanese("修正する内容を、続けてお話しください。", () => {
+          speakJapanese(visualCorrectCue, () => {
             if (voiceAutoMode) setVoiceConfirmationAutoStart(true);
           });
           return;
@@ -8449,7 +8451,7 @@ export default function App() {
                     const short = assistedShortCueRef.current;
                     assistedShortCueRef.current = false;
                     const cue = short
-                      ? "どうぞ"
+                      ? visualCorrectCue
                       : "返事を話してください。終わったら、終わり、と言ってください。どうぞ。";
                     let armed = false;
                     let backupTimer = 0;
@@ -8465,7 +8467,7 @@ export default function App() {
                       return;
                     }
                     if (!isIphoneDevice()) {
-                      backupTimer = window.setTimeout(finish, short ? 2500 : 12000);
+                      backupTimer = window.setTimeout(finish, short ? 15000 : 12000);
                       return;
                     }
                     const started = Date.now();
