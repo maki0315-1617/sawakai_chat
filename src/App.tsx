@@ -7453,12 +7453,32 @@ export default function App() {
     trackEvent("send_undone");
   };
 
+  const isSpokenCancel = (command: string) =>
+    ["取り消し", "取消", "キャンセル"].includes(command);
+
+  const returnHomeFromVoiceCancel = () => {
+    setVoiceConfirmationAutoStart(false);
+    setVoiceAutoMode(false);
+    setShowConfirmation(false);
+    setPendingMessage("");
+    setDraft("");
+    setVoiceCancelSignal((signal) => signal + 1);
+    stopSpeakingDraft();
+    endVisualGuidance();
+    setIsReplyPanelOpen(false);
+    speakJapanese(visualReturnHome);
+  };
+
   const handleVoiceReply = (text: string) => {
     const command = text
       .normalize("NFKC")
       .replace(/[\s。、．.!！?？]/g, "");
 
     if (iphonePlainVoiceRef.current) {
+      if (visualSupportEnabledRef.current && isSpokenCancel(command)) {
+        returnHomeFromVoiceCancel();
+        return;
+      }
       const next = `${draft ? `${draft}\n` : ""}${text}`.slice(0, 500);
       setDraft(next);
       setVoiceConfirmationAutoStart(false);
@@ -7522,6 +7542,11 @@ export default function App() {
       return;
     }
 
+    if (visualSupportEnabledRef.current && isSpokenCancel(command)) {
+      returnHomeFromVoiceCancel();
+      return;
+    }
+
     if (
       visualSupportEnabledRef.current &&
       voicePanelRef.current &&
@@ -7578,15 +7603,8 @@ export default function App() {
       return;
     }
 
-    if (
-      visualSupportEnabledRef.current &&
-      ["取り消し", "取消", "キャンセル"].includes(command)
-    ) {
-      setVoiceConfirmationAutoStart(false);
-      setDraft("");
-      speakJapanese("返信内容を取り消しました。", () => {
-        if (voiceAutoMode) setVoiceConfirmationAutoStart(true);
-      });
+    if (visualSupportEnabledRef.current && isSpokenCancel(command)) {
+      returnHomeFromVoiceCancel();
       return;
     }
 
@@ -8511,6 +8529,13 @@ export default function App() {
                               ? "文字にしています。少しお待ちください。"
                               : ""),
                     );
+                    if (
+                      status === "sending" &&
+                      visualSupportEnabledRef.current &&
+                      !showConfirmation
+                    ) {
+                      speakJapanese("文字にしています。お待ちください。");
+                    }
                   }}
                 />
                 <button
@@ -8647,6 +8672,13 @@ export default function App() {
                               ? "文字にしています。少しお待ちください。"
                               : ""),
                     );
+                    if (
+                      status === "sending" &&
+                      visualSupportEnabledRef.current &&
+                      !showConfirmation
+                    ) {
+                      speakJapanese("文字にしています。お待ちください。");
+                    }
                   }}
                 />
                 {!iphonePlainVoice && (
