@@ -3713,9 +3713,12 @@ function BrainPanel({
     setError("")
   }
 
-  const beginLocalRound = (nextMode: "group" | "practice") => {
+  const beginLocalRound = (
+    nextMode: "group" | "practice",
+    serverFallback = true,
+  ) => {
     const questions = createLocalBrainQuestions(difficulty, activeGroupId)
-    setUseLocalBrain(true)
+    if (serverFallback) setUseLocalBrain(true)
     setSummary((current) => ({
       round: {
         id: `local-${crypto.randomUUID()}`,
@@ -3742,6 +3745,20 @@ function BrainPanel({
     setIsBusy(true)
     setBusyKind("loading")
     setError("")
+    if (nextMode === "practice") {
+      setSummary((current) => ({
+        round: null,
+        result: null,
+        leaderboard: current?.leaderboard ?? [],
+        todayBest: current?.todayBest ?? [],
+        myTodayBest: current?.myTodayBest ?? 0,
+        myTodayPlays: current?.myTodayPlays ?? 0,
+      }))
+      setAnswers([])
+      setQuestionIndex(0)
+      setIsBusy(false)
+      return
+    }
     try {
       const response = await fetch(`${apiRoot}/brain/rounds?mode=${nextMode}`, {
         headers: apiHeaders(token, activeGroupId),
@@ -3795,8 +3812,8 @@ function BrainPanel({
     setIsBusy(true)
     setBusyKind("generating")
     setError("")
-    if (useLocalBrain) {
-      beginLocalRound(nextMode)
+    if (nextMode === "practice" || useLocalBrain) {
+      beginLocalRound(nextMode, useLocalBrain)
       setIsBusy(false)
       return
     }
