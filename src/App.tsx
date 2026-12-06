@@ -1662,46 +1662,56 @@ function createLocalBrainQuestions(
           ? `${first}と${second}を足して10を引くと${total}です。`
           : `${first}に${second}を足すと${total}です。`,
   };
-  const historyQuestions = localBrainQuestionBank[difficulty].filter(
-    (question) => question.category === "歴史",
-  );
-  const selected =
-    difficulty === "easy"
-      ? createLocalEasyAttentionQuestion(playIndex)
-      : playIndex % 2 === 0
-      ? createLocalDifferenceQuestion(difficulty, Math.floor(playIndex / 2))
-      : historyQuestions.length
-        ? historyQuestions[Math.floor(playIndex / 2) % historyQuestions.length]
-        : localBrainQuestionBank[difficulty][
-            playIndex % localBrainQuestionBank[difficulty].length
-          ];
-  const varied = {
-    ...selected,
-    id: `${selected.id}-${crypto.randomUUID()}`,
-  }
   const selectedShape = createLocalShapeQuestion(difficulty, playIndex);
   const shape = {
     ...selectedShape,
     id: `${selectedShape.id}-${crypto.randomUUID()}`,
   }
-  const safetyFirst =
-    safetyBrainQuestionBank[(playIndex * 2) % safetyBrainQuestionBank.length]
-  const safetySecond =
-    safetyBrainQuestionBank[(playIndex * 2 + 5) % safetyBrainQuestionBank.length]
-  const safetyQuestions = [safetyFirst, safetySecond].map((question) => ({
-    ...question,
-    id: `${question.id}-${crypto.randomUUID()}`,
-  }))
-  const questions =
-    difficulty === "easy"
-      ? [calculation, shape, varied, ...safetyQuestions]
-      : [varied, calculation, shape, ...safetyQuestions]
-  const questionsWithAdded = includeAddedBrainQuestion(
-    questions,
-    difficulty,
-    playIndex,
-    new Set(history),
+  const freshCommonIds = new Set([
+    "added-common-rainbow",
+    "added-common-moon",
+    "added-common-year",
+    "added-common-bird",
+    "added-common-signal",
+    "added-common-post",
+    "added-common-rings",
+    "added-common-ice",
+    "added-common-pacific",
+    "added-common-prefecture",
+  ])
+  const mixedPool = safetyBrainQuestionBank.filter(
+    (question) =>
+      freshCommonIds.has(question.id) ||
+      addedSafetyQuestionIds.防犯.has(question.id) ||
+      addedSafetyQuestionIds.健康.has(question.id) ||
+      addedSafetyQuestionIds.医療.has(question.id) ||
+      addedSafetyQuestionIds.漢字.has(question.id) ||
+      addedSafetyQuestionIds.季節.has(question.id),
   )
+  const usedPrompts = new Set(history)
+  const takeRandom = (pool: Required<BrainQuestion>[], count: number, seen: Set<string>) => {
+    const picked: Required<BrainQuestion>[] = []
+    for (const question of shuffledList(pool)) {
+      if (seen.has(question.prompt)) continue
+      seen.add(question.prompt)
+      picked.push({
+        ...question,
+        id: `${question.id}-${crypto.randomUUID()}`,
+      })
+      if (picked.length === count) break
+    }
+    return picked
+  }
+  const seen = new Set<string>()
+  const unused = mixedPool.filter((question) => !usedPrompts.has(question.prompt))
+  const randomQuestions = [
+    ...takeRandom(unused.length ? unused : mixedPool, 3, seen),
+    ...takeRandom(mixedPool, 3, seen),
+  ].slice(0, 3)
+  const questionsWithAdded =
+    difficulty === "easy"
+      ? [calculation, shape, ...randomQuestions]
+      : [randomQuestions[0], calculation, shape, ...randomQuestions.slice(1)]
   localStorage.setItem(
     historyKey,
     JSON.stringify(
