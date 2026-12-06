@@ -113,6 +113,8 @@ type BrainQuestion = {
     | "医療"
     | "防犯"
     | "交通"
+    | "漢字"
+    | "季節"
   prompt: string
   choices: string[]
   correctIndex: number
@@ -1012,6 +1014,36 @@ const safetyBrainQuestionBank: BrainQuestion[] = [
   { id: "added-common-week", category: "一般常識", prompt: "1週間は何日ですか？", choices: ["5日", "7日", "10日"], correctIndex: 1, explanation: "1週間は7日です。" },
   { id: "added-common-reiwa", category: "一般常識", prompt: "2019年から使われている日本の元号はどれですか？", choices: ["平成", "昭和", "令和"], correctIndex: 2, explanation: "2019年5月から使われている元号は令和です。" },
   { id: "added-common-respect", category: "一般常識", prompt: "敬老の日はいつですか？", choices: ["9月の第3月曜日", "5月5日", "1月1日"], correctIndex: 0, explanation: "敬老の日は9月の第3月曜日です。" },
+  { id: "added-common-rainbow", category: "一般常識", prompt: "虹は、ふつう何色と数えますか？", choices: ["5色", "7色", "9色"], correctIndex: 1, explanation: "虹は、赤・橙・黄・緑・青・藍・紫の7色と数えます。" },
+  { id: "added-common-moon", category: "一般常識", prompt: "地球の周りを回っている衛星はどれですか？", choices: ["太陽", "月", "金星"], correctIndex: 1, explanation: "地球の衛星は月です。太陽は恒星、金星は惑星です。" },
+  { id: "added-common-year", category: "一般常識", prompt: "ふつうの1年は何日ですか？", choices: ["365日", "360日", "400日"], correctIndex: 0, explanation: "ふつうの1年は365日です。うるう年は366日になります。" },
+  { id: "added-common-bird", category: "一般常識", prompt: "日本の国鳥はどれですか？", choices: ["スズメ", "ツル", "キジ"], correctIndex: 2, explanation: "日本の国鳥はキジです。" },
+  { id: "added-common-signal", category: "一般常識", prompt: "歩行者用信号で、渡ってよい色はどれですか？", choices: ["赤", "黄", "青"], correctIndex: 2, explanation: "日本では進んでよい信号を青と呼びます。" },
+  { id: "added-common-post", category: "一般常識", prompt: "日本の郵便番号は何桁ですか？", choices: ["5桁", "7桁", "9桁"], correctIndex: 1, explanation: "日本の郵便番号は7桁です。" },
+  { id: "added-common-rings", category: "一般常識", prompt: "オリンピックの輪は、何色ありますか？", choices: ["3色", "5色", "7色"], correctIndex: 1, explanation: "オリンピックの輪は、青・黄・黒・緑・赤の5色です。" },
+  { id: "added-common-ice", category: "一般常識", prompt: "水が氷になる温度はどれですか？", choices: ["0度", "10度", "100度"], correctIndex: 0, explanation: "水は0度で凍り、100度で沸騰します。" },
+  { id: "added-common-pacific", category: "一般常識", prompt: "日本の東側にある大きな海はどれですか？", choices: ["日本海", "太平洋", "瀬戸内海"], correctIndex: 1, explanation: "日本の東側は太平洋、西側は日本海です。" },
+  { id: "added-common-prefecture", category: "一般常識", prompt: "日本の都道府県はいくつですか？", choices: ["43", "47", "50"], correctIndex: 1, explanation: "日本の都道府県は、1都1道2府43県の47です。" },
+  { id: "added-kanji-sakana", category: "漢字", prompt: "「魚」の読み方はどれですか？", choices: ["さかな", "とり", "にく"], correctIndex: 0, explanation: "魚は「さかな」と読みます。" },
+  { id: "added-kanji-tai", category: "漢字", prompt: "「鯛」の読み方はどれですか？", choices: ["たい", "まぐろ", "さば"], correctIndex: 0, explanation: "鯛は「たい」と読みます。" },
+  { id: "added-kanji-maguro", category: "漢字", prompt: "「鮪」の読み方はどれですか？", choices: ["えび", "まぐろ", "いか"], correctIndex: 1, explanation: "鮪は「まぐろ」と読みます。" },
+  { id: "added-kanji-sake", category: "漢字", prompt: "「鮭」の読み方はどれですか？", choices: ["ふぐ", "かに", "さけ"], correctIndex: 2, explanation: "鮭は「さけ」と読みます。" },
+  { id: "added-kanji-aji", category: "漢字", prompt: "「鯵」の読み方はどれですか？", choices: ["あじ", "ひらめ", "たこ"], correctIndex: 0, explanation: "鯵は「あじ」と読みます。" },
+  { id: "added-kanji-iwashi", category: "漢字", prompt: "「鰯」の読み方はどれですか？", choices: ["うなぎ", "いわし", "かき"], correctIndex: 1, explanation: "鰯は「いわし」と読みます。" },
+  { id: "added-kanji-unagi", category: "漢字", prompt: "「鰻」の読み方はどれですか？", choices: ["くらげ", "えび", "うなぎ"], correctIndex: 2, explanation: "鰻は「うなぎ」と読みます。" },
+  { id: "added-kanji-tako", category: "漢字", prompt: "「蛸」の読み方はどれですか？", choices: ["たこ", "いか", "かに"], correctIndex: 0, explanation: "蛸は「たこ」と読みます。" },
+  { id: "added-kanji-kani", category: "漢字", prompt: "「蟹」の読み方はどれですか？", choices: ["えび", "かに", "あわび"], correctIndex: 1, explanation: "蟹は「かに」と読みます。" },
+  { id: "added-kanji-saba", category: "漢字", prompt: "「鯖」の読み方はどれですか？", choices: ["たい", "ふぐ", "さば"], correctIndex: 2, explanation: "鯖は「さば」と読みます。" },
+  { id: "added-season-setsubun", category: "季節", prompt: "節分は、いつごろですか？", choices: ["2月3日ごろ", "5月5日", "9月15日"], correctIndex: 0, explanation: "節分は立春の前日で、2月3日ごろです。" },
+  { id: "added-season-beans", category: "季節", prompt: "節分にまくものはどれですか？", choices: ["米", "豆", "麦"], correctIndex: 1, explanation: "節分には豆をまいて、福を呼び邪気を払います。" },
+  { id: "added-season-hina", category: "季節", prompt: "ひな祭りは何月何日ですか？", choices: ["5月5日", "7月7日", "3月3日"], correctIndex: 2, explanation: "ひな祭りは3月3日です。" },
+  { id: "added-season-children", category: "季節", prompt: "こどもの日は何月何日ですか？", choices: ["5月5日", "3月3日", "11月15日"], correctIndex: 0, explanation: "こどもの日は5月5日で、端午の節句でもあります。" },
+  { id: "added-season-tanabata", category: "季節", prompt: "七夕は何月何日ですか？", choices: ["8月15日", "7月7日", "1月7日"], correctIndex: 1, explanation: "七夕は7月7日です。" },
+  { id: "added-season-obon", category: "季節", prompt: "お盆は、いつごろですか？", choices: ["1月1日", "12月31日", "8月13日ごろ"], correctIndex: 2, explanation: "お盆は8月13日ごろから16日ごろまで行う地域が多いです。" },
+  { id: "added-season-moon", category: "季節", prompt: "十五夜のお月見は、いつごろですか？", choices: ["秋の満月の夜", "元日", "春分の日"], correctIndex: 0, explanation: "十五夜は旧暦8月15日で、秋の満月の夜にススキや月見だんごを供えます。" },
+  { id: "added-season-shichigosan", category: "季節", prompt: "七五三は何月何日ですか？", choices: ["8月15日", "11月15日", "1月7日"], correctIndex: 1, explanation: "七五三は11月15日に、子どもの成長を祝います。" },
+  { id: "added-season-winter", category: "季節", prompt: "冬至に食べるとされるものはどれですか？", choices: ["さくらもち", "柏餅", "かぼちゃ"], correctIndex: 2, explanation: "冬至には、かぼちゃを食べる習慣があります。" },
+  { id: "added-season-yearend", category: "季節", prompt: "大晦日は何月何日ですか？", choices: ["12月31日", "1月1日", "12月1日"], correctIndex: 0, explanation: "大晦日は1年の最後の日、12月31日です。" },
 ]
 
 const addedSafetyQuestionIds = {
@@ -1082,6 +1114,40 @@ const addedSafetyQuestionIds = {
     "added-common-week",
     "added-common-reiwa",
     "added-common-respect",
+    "added-common-rainbow",
+    "added-common-moon",
+    "added-common-year",
+    "added-common-bird",
+    "added-common-signal",
+    "added-common-post",
+    "added-common-rings",
+    "added-common-ice",
+    "added-common-pacific",
+    "added-common-prefecture",
+  ]),
+  漢字: new Set([
+    "added-kanji-sakana",
+    "added-kanji-tai",
+    "added-kanji-maguro",
+    "added-kanji-sake",
+    "added-kanji-aji",
+    "added-kanji-iwashi",
+    "added-kanji-unagi",
+    "added-kanji-tako",
+    "added-kanji-kani",
+    "added-kanji-saba",
+  ]),
+  季節: new Set([
+    "added-season-setsubun",
+    "added-season-beans",
+    "added-season-hina",
+    "added-season-children",
+    "added-season-tanabata",
+    "added-season-obon",
+    "added-season-moon",
+    "added-season-shichigosan",
+    "added-season-winter",
+    "added-season-yearend",
   ]),
 } as const
 
@@ -1091,7 +1157,7 @@ function includeAddedBrainQuestion(
   roundIndex: number,
   usedPrompts: Set<string> = new Set(),
 ): BrainQuestion[] {
-  const categories = ["防犯", "健康", "医療", "一般常識", "歴史"] as const
+  const categories = ["防犯", "健康", "医療", "一般常識", "漢字", "季節", "歴史"] as const
   const category = categories[roundIndex % categories.length]
   const pool =
     category === "歴史"
@@ -1127,6 +1193,18 @@ function includeAddedBrainQuestion(
         question.category,
       ),
     )
+  }
+  if (replacementIndex < 0 && (category === "漢字" || category === "季節")) {
+    for (let index = questions.length - 1; index >= 0; index -= 1) {
+      if (
+        ["防犯", "健康", "医療", "防災", "交通", "一般常識"].includes(
+          questions[index].category,
+        )
+      ) {
+        replacementIndex = index
+        break
+      }
+    }
   }
   if (replacementIndex < 0) {
     replacementIndex = questions.findIndex(
