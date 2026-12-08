@@ -29,6 +29,7 @@ import {
 } from "./voiceJoin";
 import DocumentsViewer from "./DocumentsViewer";
 import PicturePuzzle from "./PicturePuzzle";
+import MatchstickPractice from "./MatchstickPractice";
 import WalkingApp from "./WalkingApp";
 import LocationSharingPanel, { useLocationSharing } from "./LocationSharing";
 import { SheetHandle, useSheetDrag } from "./sheetDrag";
@@ -2352,6 +2353,7 @@ function GroupActivities({
   const [isProverbPractice, setIsProverbPractice] = useState(false)
   const [isMemoryMatchPractice, setIsMemoryMatchPractice] = useState(false)
   const [isPicturePuzzlePractice, setIsPicturePuzzlePractice] = useState(false)
+  const [isMatchstickPractice, setIsMatchstickPractice] = useState(false)
   const [selectedPuzzleIndex, setSelectedPuzzleIndex] = useState<number | null>(
     null,
   )
@@ -2859,6 +2861,10 @@ function GroupActivities({
           )
         : (memorySuggestions[activity?.prompt ?? ""] ?? [])
 
+  if (isMatchstickPractice) {
+    return <MatchstickPractice onBack={() => setIsMatchstickPractice(false)} />
+  }
+
   if (isPuzzlePractice) {
     return <NinePuzzlePractice onBack={() => setIsPuzzlePractice(false)} />
   }
@@ -3190,6 +3196,18 @@ function GroupActivities({
                 <span>{gameDescriptions[value]}</span>
               </button>
             ))}
+          <button
+            type="button"
+            onClick={() => {
+              if (localStorage.getItem(visualSupportStorageKey) === "enabled") {
+                speakJapanese("画面を見て遊ぶ問題です。")
+              }
+              setIsMatchstickPractice(true)
+            }}
+          >
+            <strong>マッチ棒パズル</strong>
+            <span>ひとりで、棒を動かして式を完成させます</span>
+          </button>
         </div>
         {kind === "nine-puzzle" && (
           <button
