@@ -13,6 +13,8 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState("")
   const [solved, setSolved] = useState(false)
+  const [revealed, setRevealed] = useState(false)
+  const [mistakes, setMistakes] = useState(0)
   const complete = questionIndex >= matchstickPuzzles.length
   const puzzle = matchstickPuzzles[Math.min(questionIndex, matchstickPuzzles.length - 1)]
   const filledSet = new Set(filled)
@@ -24,6 +26,8 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
     setSelectedId(null)
     setNotice("")
     setSolved(false)
+    setRevealed(false)
+    setMistakes(0)
   }
 
   const chooseSlot = (id: string) => {
@@ -37,6 +41,7 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
     const result = applyStickMove(filled, moves, selectedId, id)
     setSelectedId(null)
     if (!result.accepted) {
+      setMistakes((count) => count + 1)
       setNotice("もう一度考えてみましょう。")
       return
     }
@@ -48,6 +53,23 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
       return
     }
     setNotice("その棒で合っています。もう1本です。")
+  }
+
+  const showAnswer = () => {
+    let nextFilled = filled
+    let nextMoves = moves
+    for (const move of moves) {
+      const result = applyStickMove(nextFilled, nextMoves, move.from, move.to)
+      if (!result.accepted) continue
+      nextFilled = result.filled
+      nextMoves = result.moves
+    }
+    setFilled(nextFilled)
+    setMoves(nextMoves)
+    setSelectedId(null)
+    setSolved(true)
+    setRevealed(true)
+    setNotice(puzzle.answer)
   }
 
   const nextQuestion = () => {
@@ -75,7 +97,9 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
           {complete
             ? "10問完成しました"
             : solved
-              ? "正解"
+              ? revealed
+                ? "回答"
+                : "正解"
               : `第${questionIndex + 1}問 / 10問・${puzzle.level}`}
         </strong>
         <span>
@@ -124,6 +148,16 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
           type="button"
         >
           選び直す
+        </button>
+      )}
+      {mistakes >= 5 && !solved && !complete && (
+        <button
+          className="nine-puzzle-cancel"
+          onClick={showAnswer}
+          style={{ marginTop: 12 }}
+          type="button"
+        >
+          回答を見る
         </button>
       )}
       {solved && !complete && (
