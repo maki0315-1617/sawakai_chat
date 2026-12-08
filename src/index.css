@@ -6651,6 +6651,11 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
+.matchstick-stick.is-moved {
+  z-index: 2;
+  background: #1f6b4f;
+}
+
 .matchstick-stick:disabled {
   cursor: default;
 }

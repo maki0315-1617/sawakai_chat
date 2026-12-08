@@ -120,10 +120,14 @@ export default function MatchstickPractice({ onBack }: { onBack: () => void }) {
           {puzzle.slots.map((slot) => {
             const isFilled = filledSet.has(slot.id)
             const isSelected = selectedId === slot.id
+            const isMoved =
+              revealed &&
+              isFilled &&
+              puzzle.moves.some((move) => move.to === slot.id)
             return (
               <button
                 aria-pressed={isSelected}
-                className={`matchstick-stick ${isFilled ? "is-filled" : "is-empty"}${isSelected ? " is-selected" : ""}`}
+                className={`matchstick-stick ${isFilled ? "is-filled" : "is-empty"}${isSelected ? " is-selected" : ""}${isMoved ? " is-moved" : ""}`}
                 disabled={solved}
                 key={slot.id}
                 onClick={() => chooseSlot(slot.id)}
