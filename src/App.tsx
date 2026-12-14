@@ -4404,6 +4404,8 @@ function JoinScreen({
   const [groupName, setGroupName] = useState("");
   const [permissionCode, setPermissionCode] = useState("");
   const [returnCode, setReturnCode] = useState("");
+  const normalizeEnteredReturnCode = (value: string) =>
+    value.normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const [created, setCreated] = useState<{
     token: string;
     user: Profile;
@@ -4543,12 +4545,23 @@ function JoinScreen({
     )
       .normalize("NFKC")
       .replace(/[\s\u3000\u200B\uFEFF]/g, "");
-    const enteredCode = (
-      form.querySelector<HTMLInputElement>("#return-code")?.value ?? returnCode
-    )
-      .normalize("NFKC")
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "");
+    const fromField = normalizeEnteredReturnCode(
+      form.querySelector<HTMLInputElement>("#return-code")?.value ?? "",
+    );
+    const fromState = normalizeEnteredReturnCode(returnCode);
+    const enteredCode = fromField.length >= fromState.length ? fromField : fromState;
+    const shownCode =
+      enteredCode.length > 4
+        ? `${enteredCode.slice(0, 4)}-${enteredCode.slice(4)}`
+        : enteredCode;
+    if (enteredCode.length !== 8) {
+      setError(
+        enteredCode
+          ? `再入室コードは8文字です。いま読み取ったのは「${shownCode}」です。`
+          : "再入室コードを入力してください。",
+      );
+      return;
+    }
     setError("");
     setIsJoining(true);
     try {
@@ -4560,10 +4573,11 @@ function JoinScreen({
       const result = await readJson(response);
       if (!response.ok) {
         throw new Error(
-          result.error ??
-            (response.status === 404
+          result.error
+            ? `${result.error}（読み取ったコード：${shownCode}）`
+            : response.status === 404
               ? "サーバーが新しい機能に対応していません。Edge Functionを再デプロイしてください。"
-              : `入室できませんでした（エラー ${response.status}）。`),
+              : `入室できませんでした（エラー ${response.status}）。`,
         );
       }
       onJoined(result.token, result.user ?? { name: name.trim() }, result.activeGroupId);
@@ -4952,10 +4966,20 @@ function JoinScreen({
             <input
               autoCapitalize="characters"
               autoComplete="off"
+              autoCorrect="off"
               className="invite-code-input"
               id="return-code"
-              onChange={(event) => setReturnCode(event.target.value)}
+              inputMode="text"
+              onChange={(event) =>
+                setReturnCode(
+                  event.target.value
+                    .normalize("NFKC")
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9-]/g, ""),
+                )
+              }
               placeholder="例：ABCD-1234"
+              spellCheck={false}
               value={returnCode}
             />
             <p className="join-hint">
