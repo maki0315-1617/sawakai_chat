@@ -6659,3 +6659,44 @@ input:focus-visible {
 .matchstick-stick:disabled {
   cursor: default;
 }
+
+.number-order-board {
+  position: relative;
+  width: min(100%, 420px);
+  height: 520px;
+  margin: 8px auto 18px;
+  background: #f4f7f4;
+  border-radius: 24px;
+}
+
+.number-order-spot {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  color: #263b38;
+  font-family: "Noto Sans JP:Bold", sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  background: #ffffff;
+  border: 3px solid #d7c4a8;
+  border-radius: 999px;
+  box-shadow: 0 2px 5px rgba(38, 59, 56, 0.12);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.number-order-spot.is-done {
+  color: #1f6b4f;
+  background: #e5f4ee;
+  border-color: #1f6b4f;
+  cursor: default;
+}
+
+.number-order-spot.is-wrong {
+  border-color: #b42318;
+  outline: 3px solid #b42318;
+  outline-offset: 2px;
+}

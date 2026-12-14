@@ -30,6 +30,7 @@ import {
 import DocumentsViewer from "./DocumentsViewer";
 import PicturePuzzle from "./PicturePuzzle";
 import MatchstickPractice from "./MatchstickPractice";
+import NumberOrderPractice from "./NumberOrderPractice";
 import WalkingApp from "./WalkingApp";
 import LocationSharingPanel, { useLocationSharing } from "./LocationSharing";
 import { SheetHandle, useSheetDrag } from "./sheetDrag";
@@ -2354,6 +2355,7 @@ function GroupActivities({
   const [isMemoryMatchPractice, setIsMemoryMatchPractice] = useState(false)
   const [isPicturePuzzlePractice, setIsPicturePuzzlePractice] = useState(false)
   const [isMatchstickPractice, setIsMatchstickPractice] = useState(false)
+  const [isNumberOrderPractice, setIsNumberOrderPractice] = useState(false)
   const [selectedPuzzleIndex, setSelectedPuzzleIndex] = useState<number | null>(
     null,
   )
@@ -2865,6 +2867,12 @@ function GroupActivities({
     return <MatchstickPractice onBack={() => setIsMatchstickPractice(false)} />
   }
 
+  if (isNumberOrderPractice) {
+    return (
+      <NumberOrderPractice onBack={() => setIsNumberOrderPractice(false)} />
+    )
+  }
+
   if (isPuzzlePractice) {
     return <NinePuzzlePractice onBack={() => setIsPuzzlePractice(false)} />
   }
@@ -3207,6 +3215,20 @@ function GroupActivities({
           >
             <strong>マッチ棒パズル</strong>
             <span>ひとりで、棒を動かして式を完成させます</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (localStorage.getItem(visualSupportStorageKey) === "enabled") {
+                speakJapanese(
+                  "ばらばらの数字を、小さい順に押す遊びです。画面を見てください。",
+                )
+              }
+              setIsNumberOrderPractice(true)
+            }}
+          >
+            <strong>ばらばらの数字</strong>
+            <span>ひとりで、小さい順に押します</span>
           </button>
         </div>
         {kind === "nine-puzzle" && (
